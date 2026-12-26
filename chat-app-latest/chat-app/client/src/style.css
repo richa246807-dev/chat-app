@@ -39,3 +39,8 @@ main form.find{border-top:0;padding:8px 16px}.msgs>button{align-self:center;flex
 .preview{display:flex;flex-direction:column;gap:10px;background:#1b1a26;border:1px solid #33304a;border-radius:20px;padding:20px}.title{text-align:center;font-size:28px;margin:8px 0 20px}
 .features h3{margin:0 16px 6px}.steps div{text-align:center}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.chips span{background:#252335;border-radius:20px;padding:6px 14px}
 @media(max-width:800px){.hero{grid-template-columns:1fr}.app.panel-open{grid-template-columns:1fr}.app.panel-open main,.app.panel-open>aside:first-child{display:none}.app.panel-open .panel{display:flex}}
+
+html{scroll-behavior:smooth}nav a{color:#c3bfd8;text-decoration:none;padding:0 8px}nav a:hover{color:#fff}.home section[id]{scroll-margin-top:16px}
+.card{text-align:left;background:#1b1a26;border:1px solid #33304a;border-radius:16px;padding:18px;display:block;min-height:0;height:auto;cursor:pointer}
+.card:hover,.card[aria-expanded=true]{border-color:#6a4be0}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;padding:0;color:#c3bfd8}.card .how{margin-top:10px;color:#fff}
+.cta{text-align:center}@media(max-width:600px){nav a{display:none}}

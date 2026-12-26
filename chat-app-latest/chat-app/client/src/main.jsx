@@ -20,40 +20,45 @@ const Avatar = ({ name, on }) => <span className={'av' + (on ? ' on' : '')} aria
 
 function Landing({ onLogin }) {
   const [mode, setMode] = useState(null);
+  const [open, setOpen] = useState(null);
   if (mode) return <><nav><button className="plain" onClick={() => setMode(null)}>Back to home</button></nav><Auth onLogin={onLogin} start={mode === 'signup'} /></>;
   const features = [
-    ['Real time chat', 'Message bhejte hi saamne wale ko dikhta hai, typing aur seen ke saath.'],
-    ['Groups', 'Team ya doston ka group banao aur admin se members manage karo.'],
-    ['Task board', 'Kisi bhi group message ko task bana do, member aur deadline chuno.'],
-    ['Files aur photos', 'Photos aur documents seedha chat mein bhejo.'],
-    ['Secret chat', 'Encrypted one-to-one messages jo server par padhe nahi ja sakte.'],
-    ['Edit, delete, reactions', 'Galat message theek karo ya emoji se jawab do.'],
+    ['Real time chat', 'Messages arrive instantly, with typing, online status and seen.', 'Sign up, pick a user from the list and start typing.'],
+    ['Groups', 'Create a group for your team or friends and let the admin manage members.', 'Click New group, name it and tick the members.'],
+    ['Task board', 'Turn any group message into a task with an assignee and a deadline.', 'In a group, click the ⋯ on a message and choose Task.'],
+    ['Files and photos', 'Send photos and documents straight from the chat.', 'Click the 📎 button next to the message box.'],
+    ['Secret chat', 'Encrypted one-to-one messages that the server cannot read.', 'In a one-to-one chat, click 🔓 to switch to 🔒 Secret.'],
+    ['Edit, delete and reactions', 'Fix a mistake, remove a message or reply with an emoji.', 'Click ⋯ on any message to react, edit or delete.'],
   ];
   return (
     <div className="home">
-      <nav><b className="grow">Chat App</b><button className="plain" onClick={() => setMode('login')}>Log in</button><button onClick={() => setMode('signup')}>Sign up</button></nav>
+      <nav><b className="grow">Chat App</b><a href="#features">Features</a><a href="#how">How it works</a><a href="#tech">Tech</a><button className="plain" onClick={() => setMode('login')}>Log in</button><button onClick={() => setMode('signup')}>Sign up</button></nav>
       <section className="hero">
         <div>
-          <h1>Chat bhi, kaam bhi. <span>Ek hi jagah.</span></h1>
-          <p>Team ke saath baat karo aur chat se hi tasks banao, taaki tay hua kaam kabhi kho na jaye.</p>
-          <button onClick={() => setMode('signup')}>Free mein shuru karo</button>
+          <h1>Chat and work. <span>In one place.</span></h1>
+          <p>Talk with your team and create tasks right from the chat, so decisions never get lost.</p>
+          <button onClick={() => setMode('signup')}>Get started for free</button>
         </div>
         <div className="preview" aria-hidden="true">
-          <div className="msg">Demo Friday ko hai, kaun kya kar raha hai?</div>
-          <div className="msg me">Main backend deploy kar dungi</div>
+          <div className="msg">The demo is on Friday. Who is doing what?</div>
+          <div className="msg me">I will deploy the backend</div>
           <div className="msg">Task: UI testing, Aman, Thursday</div>
           <div className="msg me">Done! 👍</div>
         </div>
       </section>
-      <section><h2 className="title">Kya milta hai</h2>
-        <div className="features">{features.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div></section>
-      <section><h2 className="title">Kaise kaam karta hai</h2>
+      <section id="features"><h2 className="title">What you get</h2>
+        <div className="features">{features.map(([t, d, how]) => (
+          <button key={t} type="button" className="card" aria-expanded={open === t} onClick={() => setOpen(open === t ? null : t)}>
+            <h3>{t}</h3><p>{d}</p>{open === t && <p className="how">{how}</p>}
+          </button>))}</div></section>
+      <section id="how"><h2 className="title">How it works</h2>
         <div className="features steps">
-          <div><h3>1. Account banao</h3><p>Email aur password se free signup.</p></div>
-          <div><h3>2. Chat ya group chuno</h3><p>Kisi ko message karo ya team group banao.</p></div>
-          <div><h3>3. Kaam baanto</h3><p>Message se task banao aur tick karke complete karo.</p></div>
+          <div><h3>1. Create an account</h3><p>Sign up free with your email and a password.</p></div>
+          <div><h3>2. Pick a chat or group</h3><p>Message someone or create a team group.</p></div>
+          <div><h3>3. Share the work</h3><p>Create tasks from messages and tick them off when done.</p></div>
         </div></section>
-      <section className="chips"><b>Built with</b>{['React', 'Node.js', 'Express', 'Socket.io', 'MongoDB', 'JWT', 'Cloudinary', 'Web Crypto'].map(x => <span key={x}>{x}</span>)}</section>
+      <section id="tech" className="chips"><b>Built with</b>{['React', 'Node.js', 'Express', 'Socket.io', 'MongoDB', 'JWT', 'Cloudinary', 'Web Crypto'].map(x => <span key={x}>{x}</span>)}</section>
+      <section className="cta"><h2 className="title">Ready to try it?</h2><button onClick={() => setMode('signup')}>Create free account</button></section>
       <footer>Made by Richa Yadav</footer>
     </div>
   );
@@ -76,7 +81,7 @@ function Auth({ onLogin, start }) {
       {error && <p role="alert">{error}</p>}
       <button>{signup ? 'Sign up' : 'Log in'}</button>
       <button type="button" className="plain" onClick={() => { setSignup(!signup); setError(''); }}>
-        {signup ? 'Account hai? Log in' : 'Naya account banao'}
+        {signup ? 'Already have an account? Log in' : 'Create a new account'}
       </button>
     </form>
   );
@@ -85,7 +90,7 @@ function Auth({ onLogin, start }) {
 function SecretText({ aes, value }) {
   const [text, setText] = useState('🔒');
   useEffect(() => {
-    if (aes) decrypt(aes, value).then(setText).catch(() => setText('🔒 Ye message is browser mein nahi khul sakta'));
+    if (aes) decrypt(aes, value).then(setText).catch(() => setText('🔒 This message cannot be opened in this browser'));
   }, [aes, value]);
   return <span>🔒 {text === '🔒' ? '' : text}</span>;
 }
@@ -107,16 +112,16 @@ function Settings({ token, onSaved, onClose }) {
     <div className="settings">
       <button type="button" className="plain" onClick={onClose}>Back to chats</button>
       {note && <p role="status">{note}</p>}
-      {me && <form className="group" onSubmit={e => save(e, '/profile', 'Profile save ho gaya')}>
+      {me && <form className="group" onSubmit={e => save(e, '/profile', 'Profile saved')}>
         <h1>Profile</h1><small>{me.email}</small>
         <input name="name" aria-label="Name" defaultValue={me.name} maxLength={50} required />
         <input name="about" aria-label="About" placeholder="About" defaultValue={me.about} maxLength={150} />
         <button>Save profile</button>
       </form>}
-      <form className="group" onSubmit={e => save(e, '/password', 'Password badal gaya')}>
+      <form className="group" onSubmit={e => save(e, '/password', 'Password changed')}>
         <h1>Password</h1>
-        <input name="current" type="password" placeholder="Purana password" aria-label="Purana password" required />
-        <input name="next" type="password" placeholder="Naya password" aria-label="Naya password" minLength={8} required />
+        <input name="current" type="password" placeholder="Current password" aria-label="Current password" required />
+        <input name="next" type="password" placeholder="New password" aria-label="New password" minLength={8} required />
         <button>Change password</button>
       </form>
     </div>
@@ -153,16 +158,16 @@ function GroupPanel({ token, peer, user, users, panel, setPanel, draft, setDraft
       {note && <p role="alert">{note}</p>}
       {panel === 'tasks' ? <>
         <form className="group" onSubmit={addTask}>
-          <input name="text" key={draft} defaultValue={draft} placeholder="Naya task" aria-label="Naya task" maxLength={200} required />
-          <select name="assignee" aria-label="Kisko dena hai">{peer.members.map(id => <option key={id} value={id}>{nameOf(id)}</option>)}</select>
+          <input name="text" key={draft} defaultValue={draft} placeholder="New task" aria-label="New task" maxLength={200} required />
+          <select name="assignee" aria-label="Assign to">{peer.members.map(id => <option key={id} value={id}>{nameOf(id)}</option>)}</select>
           <input name="due" type="date" aria-label="Deadline" />
-          <button>Task jodo</button>
+          <button>Add task</button>
         </form>
-        {tasks.length === 0 && <p>Abhi koi task nahi. Message ke ⋯ menu se bhi task bana sakti ho.</p>}
+        {tasks.length === 0 && <p>No tasks yet. You can also create one from the ⋯ menu on a message.</p>}
         {tasks.map(t => (
           <label key={t._id} className={'task' + (t.done ? ' done' : '')}>
             <input type="checkbox" checked={t.done} onChange={() => call('/tasks/' + t._id + '/toggle', {})} />
-            <span><b>{t.text}</b><small>{t.assignee ? nameOf(t.assignee) : 'Sabke liye'}{t.due ? ' · ' + t.due : ''}</small></span>
+            <span><b>{t.text}</b><small>{t.assignee ? nameOf(t.assignee) : 'Everyone'}{t.due ? ' · ' + t.due : ''}</small></span>
           </label>
         ))}
       </> : <>
@@ -172,8 +177,8 @@ function GroupPanel({ token, peer, user, users, panel, setPanel, draft, setDraft
           </div>
         ))}
         {isAdmin && <form className="group" onSubmit={e => { e.preventDefault(); call(`/groups/${peer.id}/members`, { add: new FormData(e.target).get('add') }); }}>
-          <select name="add" aria-label="Member chuno">{users.filter(u => !peer.members.includes(u.id)).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
-          <button>Member jodo</button>
+          <select name="add" aria-label="Choose a member">{users.filter(u => !peer.members.includes(u.id)).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>
+          <button>Add member</button>
         </form>}
       </>}
     </aside>
@@ -290,7 +295,7 @@ function Chat({ token, user, onLogout, onLogin }) {
     const input = e.target, f = input.files[0], to = peer.id;
     if (!f) return;
     input.value = '';
-    if (f.size > 10 * 1024 * 1024) return alert('File 10 MB se chhoti honi chahiye');
+    if (f.size > 10 * 1024 * 1024) return alert('File must be smaller than 10 MB');
     setUploading(true);
     try {
       const body = new FormData();
@@ -300,7 +305,7 @@ function Chat({ token, user, onLogout, onLogin }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error?.message);
       socket.current.emit('message', { to, file: { url: data.secure_url, name: f.name, kind: f.type } });
-    } catch (err) { alert('Upload fail: ' + err.message); }
+    } catch (err) { alert('Upload failed: ' + err.message); }
     finally { setUploading(false); }
   }
   async function send(e) {
@@ -324,7 +329,7 @@ function Chat({ token, user, onLogout, onLogin }) {
         <input type="search" placeholder="Search" aria-label="Search users" value={query} onChange={e => setQuery(e.target.value)} />
         <button onClick={() => setCreating(!creating)}>{creating ? 'Cancel' : 'New group'}</button>
         {creating && <form className="group" onSubmit={createGroup}>
-          <input name="name" placeholder="Group ka naam" aria-label="Group ka naam" maxLength={50} required />
+          <input name="name" placeholder="Group name" aria-label="Group name" maxLength={50} required />
           {users.map(u => <label key={u.id}><input type="checkbox" name="members" value={u.id} /> {u.name}</label>)}
           {error && <p role="alert">{error}</p>}
           <button>Create group</button>
@@ -335,7 +340,7 @@ function Chat({ token, user, onLogout, onLogin }) {
             {summary[g.id]?.unread > 0 && <span className="badge">{summary[g.id].unread}</span>}
           </button>
         ))}
-        {users.length === 0 && <p>Abhi koi aur user nahi. Doosre browser mein signup karo.</p>}
+        {users.length === 0 && <p>No other users yet. Sign up in another browser to start chatting.</p>}
         {users.filter(u => u.name.toLowerCase().includes(query.toLowerCase())).map(u => (
           <button key={u.id} className={'row' + (peer?.id === u.id ? ' active' : '')} onClick={() => open(u)}>
             <Avatar name={u.name} on={online.includes(u.id)} />
@@ -346,7 +351,7 @@ function Chat({ token, user, onLogout, onLogin }) {
         </>}
       </aside>
       <main>
-        {!peer ? <p className="empty">Chat shuru karne ke liye kisi ko chuno.</p> : <>
+        {!peer ? <p className="empty">Select a chat to start messaging.</p> : <>
           <header>
             <button className="back" onClick={() => { peerRef.current = null; setPeer(null); }}>Back</button>
             <Avatar name={peer.name} on={!peer.group && online.includes(peer.id)} />
@@ -354,15 +359,15 @@ function Chat({ token, user, onLogout, onLogin }) {
             {peer.group && <button type="button" className="plain" onClick={() => setPanel(panel ? null : 'tasks')}>Tasks and members</button>}
           </header>
           <form className="find" key={peer.id} onSubmit={search}>
-            <input name="q" type="search" placeholder="Is chat mein search" aria-label="Is chat mein search" onChange={e => !e.target.value && setFound(null)} />
+            <input name="q" type="search" placeholder="Search in this chat" aria-label="Search in this chat" onChange={e => !e.target.value && setFound(null)} />
             <button>Search</button>
           </form>
           <div className="msgs">
-            {found?.length === 0 && <p>Koi message nahi mila.</p>}
+            {found?.length === 0 && <p>No messages found.</p>}
             {[...(found ?? msgs)].reverse().map(m => (
               <div key={m._id} className={m.from === user.id ? 'msg me' : 'msg'}>
                 {peer.group && m.from !== user.id && <b><small>{users.find(u => u.id === m.from)?.name}</small></b>}
-                {m.deleted ? <i>Message delete ho gaya</i> : m.secret ? <SecretText aes={aes} value={m.text} /> : m.text}
+                {m.deleted ? <i>This message was deleted</i> : m.secret ? <SecretText aes={aes} value={m.text} /> : m.text}
                 {m.file?.url && (m.file.kind?.startsWith('image/')
                   ? <a href={m.file.url} target="_blank" rel="noreferrer"><img src={m.file.url} alt={m.file.name} /></a>
                   : <a href={m.file.url} target="_blank" rel="noreferrer">📎 {m.file.name}</a>)}
@@ -373,18 +378,18 @@ function Chat({ token, user, onLogout, onLogin }) {
                   {peer.group && <button type="button" onClick={() => { setDraft(m.text); setPanel('tasks'); setActive(null); }}>Task</button>}
                   {m.from === user.id && <>
                     {!m.secret && <button type="button" onClick={() => { setEditing(m._id); setText(m.text); setActive(null); }}>Edit</button>}
-                    <button type="button" onClick={() => window.confirm('Message delete karein?') && change(m._id, 'delete')}>Delete</button>
+                    <button type="button" onClick={() => window.confirm('Delete this message?') && change(m._id, 'delete')}>Delete</button>
                   </>}
                 </div>}
                 <small>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{m.edited && !m.deleted ? ', edited' : ''}{m.from === user.id && m.seen ? ', seen' : ''}</small>
               </div>
             ))}
-            {!found && more && <button type="button" className="plain" onClick={older}>Purane messages load karo</button>}
+            {!found && more && <button type="button" className="plain" onClick={older}>Load older messages</button>}
           </div>
           <form onSubmit={send}>
             {!peer.group && <button type="button" className={secret ? '' : 'plain'} aria-pressed={secret} disabled={!aes || !!editing} onClick={() => setSecret(!secret)}>{secret ? '🔒 Secret' : '🔓'}</button>}
-            {!secret && <label className="attach">{uploading ? '...' : '📎'}<input type="file" aria-label="File bhejo" onChange={upload} disabled={uploading} /></label>}
-            <input value={text} maxLength={2000} placeholder="Message likho..." aria-label="Message"
+            {!secret && <label className="attach">{uploading ? '...' : '📎'}<input type="file" aria-label="Send a file" onChange={upload} disabled={uploading} /></label>}
+            <input value={text} maxLength={2000} placeholder="Type a message..." aria-label="Message"
               onChange={e => { setText(e.target.value); if (!peer.group) socket.current.emit('typing', { to: peer.id }); }} />
             <button>{editing ? 'Save' : 'Send'}</button>
             {editing && <button type="button" className="plain" onClick={() => { setEditing(null); setText(''); }}>Cancel</button>}
